@@ -158,16 +158,26 @@ def render_ink_paths(
     color: str,
     stroke_width: float,
     delay: float = 0.0,
-    duration: float = 0.0,
+    duration: float = 0.9,
     group_cls: str = "ink-path",
+    animate_stroke: bool = False,
 ) -> str:
-    # Always render immediately readable (fill-opacity: 1 on frame 0)
     lines = [f'<g transform="translate({tx:.2f}, {ty:.2f})" class="{group_cls}">']
-    for d in paths:
-        lines.append(
-            f'  <path d="{d}" fill="{color}" stroke="{color}" stroke-width="{stroke_width:.2f}" '
-            f'stroke-linejoin="round" stroke-linecap="round"/>'
-        )
+    for i, d in enumerate(paths):
+        if animate_stroke:
+            p_delay = delay + i * 0.028
+            lines.append(
+                f'  <path d="{d}" fill="{color}" stroke="{color}" stroke-width="{stroke_width:.2f}" '
+                f'stroke-linejoin="round" stroke-linecap="round" pathLength="100" '
+                f'style="stroke-dasharray: 100; stroke-dashoffset: 100; fill-opacity: 0; '
+                f'animation: pen-draw {duration:.2f}s cubic-bezier(0.32, 0.08, 0.24, 1) {p_delay:.2f}s forwards, '
+                f'ink-fill 0.45s ease-out {p_delay + duration * 0.35:.2f}s forwards;"/>'
+            )
+        else:
+            lines.append(
+                f'  <path d="{d}" fill="{color}" stroke="{color}" stroke-width="{stroke_width:.2f}" '
+                f'stroke-linejoin="round" stroke-linecap="round"/>'
+            )
     lines.append("</g>")
     return "\n".join(lines)
 
@@ -307,15 +317,40 @@ def common_css(t: dict[str, str]) -> str:
         fill-opacity: 1;
       }}
       .line-in {{
-        opacity: 1;
+        opacity: 0;
+        animation: ink-reveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }}
+      .write-in {{
+        clip-path: inset(-12% 105% -12% -5%);
+        opacity: 0.9;
+        animation: ink-write 0.92s cubic-bezier(0.25, 0.1, 0.25, 1) both;
       }}
       .flourish {{
         fill: none;
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        animation: pen-draw 0.85s cubic-bezier(0.32, 0.08, 0.24, 1) both;
       }}
       .pulse-dot {{
         animation: breathe 3.4s ease-in-out infinite;
         transform-box: fill-box;
         transform-origin: center;
+      }}
+      @keyframes pen-draw {{
+        from {{ stroke-dashoffset: 100; }}
+        to {{ stroke-dashoffset: 0; }}
+      }}
+      @keyframes ink-fill {{
+        from {{ fill-opacity: 0; }}
+        to {{ fill-opacity: 1; }}
+      }}
+      @keyframes ink-write {{
+        from {{ clip-path: inset(-12% 105% -12% -5%); opacity: 0.88; }}
+        to {{ clip-path: inset(-12% -5% -12% -5%); opacity: 1; }}
+      }}
+      @keyframes ink-reveal {{
+        from {{ opacity: 0; transform: translateY(3px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
       }}
       @keyframes breathe {{
         0%, 100% {{ transform: scale(1); opacity: 0.55; }}
@@ -359,31 +394,36 @@ def build_header_s1(
     verse_sw = 0.24 if theme_name == "light" else 0.14
 
     stanza1 = [
-        ("01", "hen daytime noise dissolves into the screen,", "当白昼的喧嚣在屏幕里退潮，", 304, True),
-        ("02", "I shape quiet systems in the midnight glow,", "我在深夜的微光中筑起静默的骨架，", 368, False),
-        ("03", "Where autonomous agents keep their routines clean,", "让自主运行的智能体各安其位，", 432, False),
-        ("04", "And cloud meets local in a steady flow.", "让云端与本地在无声处平稳交汇。", 496, False),
+        ("01", "hen daytime noise dissolves into the screen,", "当白昼的喧嚣在屏幕里退潮，", 304, True, 0.18),
+        ("02", "I shape quiet systems in the midnight glow,", "我在深夜的微光中筑起静默的骨架，", 368, False, 0.36),
+        ("03", "Where autonomous agents keep their routines clean,", "让自主运行的智能体各安其位，", 432, False, 0.54),
+        ("04", "And cloud meets local in a steady flow.", "让云端与本地在无声处平稳交汇。", 496, False, 0.72),
     ]
 
     rows_svg: list[str] = []
-    for num, en, zh, y, has_drop in stanza1:
+    for num, en, zh, y, has_drop, dly in stanza1:
         x_en = first_rest_x if has_drop else 154
         en_paths, _, _, en_base = text_to_svg_paths(TITLE_FONT, en, target_cap_height=verse_cap, tracking=0.006)
         en_svg = render_ink_paths(en_paths, x_en, y - en_base, t["ink"], stroke_width=verse_sw)
-        drop_block = render_ink_paths(dc_paths, dc_x, dc_y, t["ink"], stroke_width=dc_sw) if has_drop else ""
+        drop_block = (
+            render_ink_paths(dc_paths, dc_x, dc_y, t["ink"], stroke_width=dc_sw, delay=0.10, duration=0.72, animate_stroke=True)
+            if has_drop else ""
+        )
         rows_svg.append(
-            f'  <g class="line-in">\n'
+            f'  <g class="line-in" style="animation-delay: {dly:.2f}s;">\n'
             f'    <text x="116" y="{y - 2}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>\n'
+            f'    <g class="write-in" style="animation-delay: {dly + 0.05:.2f}s;">\n'
             f"{en_svg}\n"
+            f"    </g>\n"
             f'    <text x="154" y="{y + 25}" class="zh" font-size="14.5">{esc(zh)}</text>\n'
             f"  </g>\n"
             f"{drop_block}"
         )
 
-    title_svg = render_ink_paths(title_paths, title_x, title_y, t["ink"], stroke_width=title_sw)
+    title_svg = render_ink_paths(title_paths, title_x, title_y, t["ink"], stroke_width=title_sw, delay=0.0, duration=0.88, animate_stroke=True)
 
     body = f"""  <!-- Top running header -->
-  <g class="line-in">
+  <g class="line-in" style="animation-delay: 0.0s;">
     <text x="96" y="34" class="mono" font-size="10.5" letter-spacing="0.22em">SONNET I · 2026</text>
     <circle cx="662" cy="30.5" r="2.9" fill="{t['accent']}" class="pulse-dot"/>
     <circle cx="662" cy="30.5" r="2.9" fill="{t['accent']}"/>
@@ -396,20 +436,20 @@ def build_header_s1(
 
   <!-- Delicate hand-drawn filigree divider -->
   <g stroke="{t['muted']}" stroke-width="0.9" stroke-linecap="round">
-    <path d="M 278 168 C 318 168, 342 162, 366 168 C 378 171, 388 168, 396 168" class="flourish"/>
-    <path d="M 542 168 C 502 168, 478 162, 454 168 C 442 171, 432 168, 424 168" class="flourish"/>
-    <path d="M 410 163.5 L 414.5 168 L 410 172.5 L 405.5 168 Z" fill="{t['muted']}" stroke="none"/>
+    <path d="M 278 168 C 318 168, 342 162, 366 168 C 378 171, 388 168, 396 168" pathLength="100" class="flourish" style="animation-delay: 0.30s;"/>
+    <path d="M 542 168 C 502 168, 478 162, 454 168 C 442 171, 432 168, 424 168" pathLength="100" class="flourish" style="animation-delay: 0.30s;"/>
+    <path d="M 410 163.5 L 414.5 168 L 410 172.5 L 405.5 168 Z" fill="{t['muted']}" stroke="none" class="line-in" style="animation-delay: 0.55s;"/>
   </g>
 
   <!-- Subtitle -->
-  <g class="line-in">
+  <g class="line-in" style="animation-delay: 0.35s;">
     <text x="410" y="200" text-anchor="middle" font-family="{SERIF_EN}" font-size="12.5" letter-spacing="0.19em" fill="{t['sub']}">
       NOLAN CHEN · AI AGENT INFRASTRUCTURE
     </text>
   </g>
 
   <!-- Stanza I header -->
-  <g class="line-in">
+  <g class="line-in" style="animation-delay: 0.14s;">
     <text x="154" y="248" class="zh-muted" font-size="12.5">I. 起</text>
     <text x="196" y="247.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE OPENING</text>
   </g>
@@ -435,10 +475,12 @@ def build_s2_line(
     height = 114 if include_header else 70
     y_en = 74 if include_header else 30
 
+    # Keep per-row delay snappy so every line finishes within ~1.2s of loading
+    row_delay = {"05": 0.08, "06": 0.18, "07": 0.28, "08": 0.38}.get(num, 0.1)
     header_block = ""
     if include_header:
         header_block = (
-            f'  <g class="line-in">\n'
+            f'  <g class="line-in" style="animation-delay: 0.02s;">\n'
             f'    <text x="154" y="28" class="zh-muted" font-size="12.5">II. 承</text>\n'
             f'    <text x="196" y="27.5" class="mono" font-size="10" letter-spacing="0.2em">/  INSTRUMENTS &amp; WORKS</text>\n'
             f"  </g>\n"
@@ -455,10 +497,12 @@ def build_s2_line(
         for txt, bold in zh_parts
     )
 
-    body = f"""{header_block}  <g class="line-in">
+    body = f"""{header_block}  <g class="line-in" style="animation-delay: {row_delay:.2f}s;">
     <line x1="132" y1="{y_en - 18}" x2="132" y2="{y_en + 28}" class="rule" opacity="0.95"/>
     <text x="116" y="{y_en - 2}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>
+    <g class="write-in" style="animation-delay: {row_delay + 0.04:.2f}s;">
 {en_svg}
+    </g>
     <text x="720" y="{y_en - 2}" text-anchor="end" class="mono" font-size="11.5" fill="{t['muted']}">↗</text>
     <text x="154" y="{y_en + 25}" class="zh" font-size="14.5">{zh_spans}</text>
     <line x1="154" y1="{y_en + 34}" x2="720" y2="{y_en + 34}" stroke="{t['underline']}" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
@@ -469,7 +513,7 @@ def build_s2_line(
 
 def build_s3_label(theme_name: str) -> str:
     t = THEMES[theme_name]
-    body = f"""  <g class="line-in">
+    body = f"""  <g class="line-in" style="animation-delay: 0.08s;">
     <line x1="132" y1="29" x2="132" y2="45" class="rule" opacity="0.95"/>
     <text x="116" y="42" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.06em">09–12</text>
     <text x="154" y="42" class="zh-muted" font-size="12.5">III. 时间的刻度</text>
@@ -487,7 +531,7 @@ def build_s4(theme_name: str) -> str:
     svg13 = render_ink_paths(p13, 192, 78 - b13, t["ink"], stroke_width=verse_sw)
     svg14 = render_ink_paths(p14, 192, 144 - b14, t["ink"], stroke_width=verse_sw)
 
-    body = f"""  <g class="line-in">
+    body = f"""  <g class="line-in" style="animation-delay: 0.04s;">
     <text x="192" y="30" class="zh-muted" font-size="12.5">IV. 合</text>
     <text x="234" y="29.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE COUPLET</text>
   </g>
@@ -495,15 +539,19 @@ def build_s4(theme_name: str) -> str:
   <!-- Indented couplet margin rule -->
   <line x1="170" y1="52" x2="170" y2="172" class="rule" opacity="0.9"/>
 
-  <g class="line-in">
+  <g class="line-in" style="animation-delay: 0.12s;">
     <text x="154" y="76" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">13</text>
+    <g class="write-in" style="animation-delay: 0.16s;">
 {svg13}
+    </g>
     <text x="192" y="103" class="zh" font-size="14.5">便让这些静默的提交，记下我守过的长夜，</text>
   </g>
 
-  <g class="line-in">
+  <g class="line-in" style="animation-delay: 0.34s;">
     <text x="154" y="142" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">14</text>
+    <g class="write-in" style="animation-delay: 0.38s;">
 {svg14}
+    </g>
     <text x="192" y="169" class="zh" font-size="14.5">当城市沉睡之后，代码仍在深处长流。</text>
   </g>"""
     return wrap_svg(194, "Sonnet Couplet (Lines 13-14)", common_css(t), body)
@@ -525,8 +573,9 @@ def build_colophon(
         sy,
         t["ink"],
         stroke_width=sign_sw,
-        delay=3.85,
-        duration=1.15,
+        delay=0.05,
+        duration=0.95,
+        animate_stroke=True,
     )
 
     body = f"""  <!-- Delicate closing rule -->
@@ -536,7 +585,7 @@ def build_colophon(
 {sign_svg}
 
   <!-- Clickable personal site anchor -->
-  <g class="line-in" style="animation-delay: 4.35s;">
+  <g class="line-in" style="animation-delay: 0.35s;">
     <circle cx="314" cy="112" r="2.5" fill="{t['accent']}"/>
     <text x="418" y="116" text-anchor="middle" class="mono" font-size="12.5" letter-spacing="0.18em" fill="{t['ink']}">madebynight.top ↗</text>
     <line x1="306" y1="126" x2="514" y2="126" stroke="{t['underline']}" stroke-width="0.75" stroke-dasharray="1.5 3.5"/>

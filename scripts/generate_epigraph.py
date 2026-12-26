@@ -57,9 +57,9 @@ def build_epigraph(mode: str, l1_data, l2_data) -> str:
     y1 = baseline_1 - b1
     y2 = baseline_2 - b2
 
-    def render_line(paths: list[str], tx: float, ty: float, start_delay: float = 0.0, step: float = 0.0, dur: float = 0.0) -> str:
-        # Immediately crisp and legible on frame 0 (no blank initial load on GitHub)
-        out = [f'<g transform="translate({tx:.2f}, {ty:.2f})" class="ink-path">']
+    def render_line(paths: list[str], tx: float, ty: float, start_delay: float = 0.0, dur: float = 1.05) -> str:
+        # Smooth left-to-right fountain-pen write animation (snappy, completes in ~1.4s)
+        out = [f'<g transform="translate({tx:.2f}, {ty:.2f})" class="write-line" style="animation-delay: {start_delay:.2f}s; animation-duration: {dur:.2f}s;">']
         for d in paths:
             out.append(
                 f'  <path d="{d}" fill="{p["ink"]}" stroke="{p["ink"]}" stroke-width="{p["stroke_w"]:.2f}" '
@@ -68,8 +68,8 @@ def build_epigraph(mode: str, l1_data, l2_data) -> str:
         out.append("</g>")
         return "\n".join(out)
 
-    line1_svg = render_line(p1, x1, y1, start_delay=0.18, step=0.014, dur=0.72)
-    line2_svg = render_line(p2, x2, y2, start_delay=0.92, step=0.014, dur=0.72)
+    line1_svg = render_line(p1, x1, y1, start_delay=0.08, dur=0.95)
+    line2_svg = render_line(p2, x2, y2, start_delay=0.42, dur=0.95)
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" role="img" aria-labelledby="epi-title-{mode} epi-desc-{mode}">
   <title id="epi-title-{mode}">Epigraph — Silicon &amp; Nebula</title>
@@ -83,12 +83,26 @@ def build_epigraph(mode: str, l1_data, l2_data) -> str:
       .ink-path path {{
         fill-opacity: 1;
       }}
+      .write-line {{
+        clip-path: inset(-12% 105% -12% -5%);
+        opacity: 0.88;
+        animation: ink-write 0.95s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+      }}
       .fade-soft {{
-        opacity: 1;
+        opacity: 0;
+        animation: fade-in 0.7s ease-out both;
       }}
       .tw-a {{ animation: twinkle 5.8s ease-in-out infinite; }}
       .tw-b {{ animation: twinkle 7.4s ease-in-out 1.6s infinite; }}
       .tw-c {{ animation: twinkle 6.5s ease-in-out 0.9s infinite; }}
+      @keyframes ink-write {{
+        from {{ clip-path: inset(-12% 105% -12% -5%); opacity: 0.88; }}
+        to {{ clip-path: inset(-12% -5% -12% -5%); opacity: 1; }}
+      }}
+      @keyframes fade-in {{
+        from {{ opacity: 0; }}
+        to {{ opacity: 1; }}
+      }}
       @keyframes twinkle {{
         0%, 100% {{ opacity: 0.3; }}
         50% {{ opacity: 0.95; }}
@@ -132,7 +146,7 @@ def build_epigraph(mode: str, l1_data, l2_data) -> str:
 {line2_svg}
 
   <!-- Minimal epigraph label -->
-  <g class="fade-soft" style="animation-delay: 1.85s;">
+  <g class="fade-soft" style="animation-delay: 0.75s;">
     <text x="410" y="186" text-anchor="middle" class="mono" font-size="8.6" letter-spacing="0.26em">EPIGRAPH · SILICON &amp; NEBULA</text>
   </g>
 </svg>

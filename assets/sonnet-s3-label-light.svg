@@ -42,15 +42,40 @@
         fill-opacity: 1;
       }
       .line-in {
-        opacity: 1;
+        opacity: 0;
+        animation: ink-reveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .write-in {
+        clip-path: inset(-12% 105% -12% -5%);
+        opacity: 0.9;
+        animation: ink-write 0.92s cubic-bezier(0.25, 0.1, 0.25, 1) both;
       }
       .flourish {
         fill: none;
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        animation: pen-draw 0.85s cubic-bezier(0.32, 0.08, 0.24, 1) both;
       }
       .pulse-dot {
         animation: breathe 3.4s ease-in-out infinite;
         transform-box: fill-box;
         transform-origin: center;
+      }
+      @keyframes pen-draw {
+        from { stroke-dashoffset: 100; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes ink-fill {
+        from { fill-opacity: 0; }
+        to { fill-opacity: 1; }
+      }
+      @keyframes ink-write {
+        from { clip-path: inset(-12% 105% -12% -5%); opacity: 0.88; }
+        to { clip-path: inset(-12% -5% -12% -5%); opacity: 1; }
+      }
+      @keyframes ink-reveal {
+        from { opacity: 0; transform: translateY(3px); }
+        to { opacity: 1; transform: translateY(0); }
       }
       @keyframes breathe {
         0%, 100% { transform: scale(1); opacity: 0.55; }
@@ -58,7 +83,7 @@
       }
     </style>
   </defs>
-  <g class="line-in">
+  <g class="line-in" style="animation-delay: 0.08s;">
     <line x1="132" y1="29" x2="132" y2="45" class="rule" opacity="0.95"/>
     <text x="116" y="42" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.06em">09–12</text>
     <text x="154" y="42" class="zh-muted" font-size="12.5">III. 时间的刻度</text>

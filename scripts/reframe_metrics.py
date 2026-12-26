@@ -111,7 +111,12 @@ def reframe(raw_svg: str, mode: str) -> str:
         font-family: {MONO};
       }}
       .fade-in {{
-        opacity: 1;
+        opacity: 0;
+        animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
+      }}
+      @keyframes reveal {{
+        from {{ opacity: 0; transform: translateY(4px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
       }}
     </style>
   </defs>
