@@ -172,6 +172,99 @@ def render_ink_paths(
     return "\n".join(lines)
 
 
+def text_to_svg_paths_styled(
+    font_path: Path,
+    parts: list[tuple[str, bool]],
+    target_cap_height: float,
+    tracking: float = 0.008,
+) -> tuple[list[tuple[str, bool]], float, float, float]:
+    """Convert [(text, is_bold), ...] to SVG <path> items preserving continuous kerning/advance."""
+    font = TTFont(str(font_path))
+    cmap = font.getBestCmap()
+    glyph_set = font.getGlyphSet()
+    hmtx = font["hmtx"]
+    upm = font["head"].unitsPerEm
+
+    kern_pairs: dict[tuple[str, str], float] = {}
+    if "kern" in font:
+        for table in font["kern"].kernTables:
+            if hasattr(table, "kernTable"):
+                for pair, val in table.kernTable.items():
+                    kern_pairs[pair] = kern_pairs.get(pair, 0.0) + val
+
+    placed: list[tuple[str, float, bool]] = []
+    pen_x = 0.0
+    prev_glyph: str | None = None
+    space_adv = hmtx[cmap[ord(" ")]][0] if ord(" ") in cmap else upm * 0.28
+
+    for text, is_bold in parts:
+        for ch in text:
+            if ch == " ":
+                pen_x += space_adv + tracking * upm
+                prev_glyph = None
+                continue
+            gname = cmap.get(ord(ch))
+            if not gname:
+                continue
+            if prev_glyph and (prev_glyph, gname) in kern_pairs:
+                pen_x += kern_pairs[(prev_glyph, gname)]
+            placed.append((gname, pen_x, is_bold))
+            pen_x += hmtx[gname][0] + tracking * upm
+            prev_glyph = gname
+
+    x_min, y_min, x_max, y_max = float("inf"), float("inf"), float("-inf"), float("-inf")
+    for gname, gx, _ in placed:
+        bpen = BoundsPen(glyph_set)
+        glyph_set[gname].draw(TransformPen(bpen, (1, 0, 0, 1, gx, 0)))
+        if bpen.bounds:
+            bx0, by0, bx1, by1 = bpen.bounds
+            x_min = min(x_min, bx0)
+            y_min = min(y_min, by0)
+            x_max = max(x_max, bx1)
+            y_max = max(y_max, by1)
+
+    cap_h = None
+    if "OS/2" in font and getattr(font["OS/2"], "sCapHeight", 0):
+        cap_h = font["OS/2"].sCapHeight
+    if not cap_h and ord("H") in cmap:
+        bp = BoundsPen(glyph_set)
+        glyph_set[cmap[ord("H")]].draw(bp)
+        if bp.bounds:
+            cap_h = bp.bounds[3] - bp.bounds[1]
+    scale = target_cap_height / (cap_h or (y_max - y_min))
+
+    items: list[tuple[str, bool]] = []
+    for gname, gx, is_bold in placed:
+        svg_pen = SVGPathPen(glyph_set, ntos=lambda n: f"{n:.2f}".rstrip("0").rstrip(".") or "0")
+        tx = (gx - x_min) * scale
+        ty = y_max * scale
+        glyph_set[gname].draw(TransformPen(svg_pen, (scale, 0, 0, -scale, tx, ty)))
+        d = svg_pen.getCommands()
+        if d:
+            items.append((d, is_bold))
+
+    return items, (x_max - x_min) * scale, (y_max - y_min) * scale, y_max * scale
+
+
+def render_styled_ink_paths(
+    items: list[tuple[str, bool]],
+    tx: float,
+    ty: float,
+    color: str,
+    normal_sw: float,
+    bold_sw: float,
+) -> str:
+    lines = [f'<g transform="translate({tx:.2f}, {ty:.2f})" class="ink-path">']
+    for d, is_bold in items:
+        sw = bold_sw if is_bold else normal_sw
+        lines.append(
+            f'  <path d="{d}" fill="{color}" stroke="{color}" stroke-width="{sw:.2f}" '
+            f'stroke-linejoin="round" stroke-linecap="round"/>'
+        )
+    lines.append("</g>")
+    return "\n".join(lines)
+
+
 def common_css(t: dict[str, str]) -> str:
     return f"""
       .en {{
@@ -257,55 +350,40 @@ def build_header_s1(
     title_y = 74.0
 
     # Place flourished drop-cap 'W' delicately at left of line 01
-    dc_x = 152.0
-    # Align baseline of 'W' cleanly near English line 01 baseline (y=302) with clearance above Chinese line
-    dc_y = 302.0 - dc_base + 1.0
-    first_rest_x = dc_x + dc_w - 8.0
+    dc_x = 150.0
+    dc_y = 304.0 - dc_base + 1.0
+    first_rest_x = dc_x + dc_w - 14.0
     title_sw = 0.65 if theme_name == "light" else 0.42
-    dc_sw = 0.72 if theme_name == "light" else 0.48
+    dc_sw = 0.72 if theme_name == "light" else 0.46
+    verse_cap = 26.0
+    verse_sw = 0.24 if theme_name == "light" else 0.14
 
     stanza1 = [
-        ("01", "hen daytime noise dissolves into the screen,", "当白昼的喧嚣在屏幕里退潮，", 302, 1.30, True),
-        ("02", "I shape quiet systems in the midnight glow,", "我在深夜的微光中筑起静默的骨架，", 362, 1.55, False),
-        ("03", "Where autonomous agents keep their routines clean,", "让自主运行的智能体各安其位，", 422, 1.80, False),
-        ("04", "And cloud meets local in a steady flow.", "让云端与本地在无声处平稳交汇。", 482, 2.05, False),
+        ("01", "hen daytime noise dissolves into the screen,", "当白昼的喧嚣在屏幕里退潮，", 304, True),
+        ("02", "I shape quiet systems in the midnight glow,", "我在深夜的微光中筑起静默的骨架，", 368, False),
+        ("03", "Where autonomous agents keep their routines clean,", "让自主运行的智能体各安其位，", 432, False),
+        ("04", "And cloud meets local in a steady flow.", "让云端与本地在无声处平稳交汇。", 496, False),
     ]
 
     rows_svg: list[str] = []
-    for num, en, zh, y, delay, has_drop in stanza1:
+    for num, en, zh, y, has_drop in stanza1:
         x_en = first_rest_x if has_drop else 154
-        drop_block = ""
-        if has_drop:
-            drop_block = render_ink_paths(
-                dc_paths,
-                dc_x,
-                dc_y,
-                t["ink"],
-                stroke_width=dc_sw,
-                delay=1.12,
-                duration=0.95,
-            )
+        en_paths, _, _, en_base = text_to_svg_paths(TITLE_FONT, en, target_cap_height=verse_cap, tracking=0.006)
+        en_svg = render_ink_paths(en_paths, x_en, y - en_base, t["ink"], stroke_width=verse_sw)
+        drop_block = render_ink_paths(dc_paths, dc_x, dc_y, t["ink"], stroke_width=dc_sw) if has_drop else ""
         rows_svg.append(
-            f'  <g class="line-in" style="animation-delay: {delay:.2f}s;">\n'
-            f'    <text x="116" y="{y - 1}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>\n'
-            f'    <text x="{x_en:.2f}" y="{y}" class="en" font-size="19.5">{esc(en)}</text>\n'
-            f'    <text x="154" y="{y + 23}" class="zh" font-size="14.5">{esc(zh)}</text>\n'
+            f'  <g class="line-in">\n'
+            f'    <text x="116" y="{y - 2}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>\n'
+            f"{en_svg}\n"
+            f'    <text x="154" y="{y + 25}" class="zh" font-size="14.5">{esc(zh)}</text>\n'
             f"  </g>\n"
             f"{drop_block}"
         )
 
-    title_svg = render_ink_paths(
-        title_paths,
-        title_x,
-        title_y,
-        t["ink"],
-        stroke_width=title_sw,
-        delay=0.12,
-        duration=1.25,
-    )
+    title_svg = render_ink_paths(title_paths, title_x, title_y, t["ink"], stroke_width=title_sw)
 
     body = f"""  <!-- Top running header -->
-  <g class="line-in" style="animation-delay: 0.05s;">
+  <g class="line-in">
     <text x="96" y="34" class="mono" font-size="10.5" letter-spacing="0.22em">SONNET I · 2026</text>
     <circle cx="662" cy="30.5" r="2.9" fill="{t['accent']}" class="pulse-dot"/>
     <circle cx="662" cy="30.5" r="2.9" fill="{t['accent']}"/>
@@ -318,34 +396,31 @@ def build_header_s1(
 
   <!-- Delicate hand-drawn filigree divider -->
   <g stroke="{t['muted']}" stroke-width="0.9" stroke-linecap="round">
-    <path d="M 278 168 C 318 168, 342 162, 366 168 C 378 171, 388 168, 396 168"
-          pathLength="100" class="flourish" style="animation-delay: 0.72s;"/>
-    <path d="M 542 168 C 502 168, 478 162, 454 168 C 442 171, 432 168, 424 168"
-          pathLength="100" class="flourish" style="animation-delay: 0.72s;"/>
-    <path d="M 410 163.5 L 414.5 168 L 410 172.5 L 405.5 168 Z"
-          fill="{t['muted']}" stroke="none" class="line-in" style="animation-delay: 1.05s;"/>
+    <path d="M 278 168 C 318 168, 342 162, 366 168 C 378 171, 388 168, 396 168" class="flourish"/>
+    <path d="M 542 168 C 502 168, 478 162, 454 168 C 442 171, 432 168, 424 168" class="flourish"/>
+    <path d="M 410 163.5 L 414.5 168 L 410 172.5 L 405.5 168 Z" fill="{t['muted']}" stroke="none"/>
   </g>
 
   <!-- Subtitle -->
-  <g class="line-in" style="animation-delay: 0.90s;">
+  <g class="line-in">
     <text x="410" y="200" text-anchor="middle" font-family="{SERIF_EN}" font-size="12.5" letter-spacing="0.19em" fill="{t['sub']}">
       NOLAN CHEN · AI AGENT INFRASTRUCTURE
     </text>
   </g>
 
   <!-- Stanza I header -->
-  <g class="line-in" style="animation-delay: 1.15s;">
+  <g class="line-in">
     <text x="154" y="248" class="zh-muted" font-size="12.5">I. 起</text>
     <text x="196" y="247.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE OPENING</text>
   </g>
 
   <!-- Vertical margin hairline -->
-  <line x1="132" y1="268" x2="132" y2="526" class="rule" opacity="0.9"/>
+  <line x1="132" y1="268" x2="132" y2="538" class="rule" opacity="0.9"/>
 
   <!-- Quatrain I (lines 01-04) -->
 {chr(10).join(rows_svg)}"""
 
-    return wrap_svg(526, "Made by Night — Sonnet I (Lines 01-04)", common_css(t), body)
+    return wrap_svg(542, "Made by Night — Sonnet I (Lines 01-04)", common_css(t), body)
 
 
 def build_s2_line(
@@ -357,35 +432,36 @@ def build_s2_line(
     include_header: bool = False,
 ) -> str:
     t = THEMES[theme_name]
-    height = 108 if include_header else 64
-    y_en = 70 if include_header else 26
+    height = 114 if include_header else 70
+    y_en = 74 if include_header else 30
 
     header_block = ""
-    line_y0 = 38 if include_header else 0
     if include_header:
         header_block = (
-            f'  <g class="line-in" style="animation-delay: 2.20s;">\n'
+            f'  <g class="line-in">\n'
             f'    <text x="154" y="28" class="zh-muted" font-size="12.5">II. 承</text>\n'
             f'    <text x="196" y="27.5" class="mono" font-size="10" letter-spacing="0.2em">/  INSTRUMENTS &amp; WORKS</text>\n'
             f"  </g>\n"
         )
 
-    en_spans = "".join(
-        f'<tspan class="en-bold">{esc(txt)}</tspan>' if bold else esc(txt)
-        for txt, bold in en_parts
-    )
+    verse_cap = 26.0
+    normal_sw = 0.24 if theme_name == "light" else 0.14
+    bold_sw = 0.78 if theme_name == "light" else 0.54
+    en_items, _, _, en_base = text_to_svg_paths_styled(TITLE_FONT, en_parts, target_cap_height=verse_cap, tracking=0.006)
+    en_svg = render_styled_ink_paths(en_items, 154, y_en - en_base, t["ink"], normal_sw=normal_sw, bold_sw=bold_sw)
+
     zh_spans = "".join(
         f'<tspan class="zh-bold">{esc(txt)}</tspan>' if bold else esc(txt)
         for txt, bold in zh_parts
     )
 
-    body = f"""{header_block}  <g class="line-in" style="animation-delay: {delay:.2f}s;">
-    <line x1="132" y1="{y_en - 15}" x2="132" y2="{y_en + 26}" class="rule" opacity="0.95"/>
-    <text x="116" y="{y_en - 1}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>
-    <text x="154" y="{y_en}" class="en" font-size="19.5">{en_spans}</text>
-    <text x="720" y="{y_en - 1}" text-anchor="end" class="mono" font-size="11.5" fill="{t['muted']}">↗</text>
-    <text x="154" y="{y_en + 23}" class="zh" font-size="14.5">{zh_spans}</text>
-    <line x1="154" y1="{y_en + 32}" x2="720" y2="{y_en + 32}" stroke="{t['underline']}" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
+    body = f"""{header_block}  <g class="line-in">
+    <line x1="132" y1="{y_en - 18}" x2="132" y2="{y_en + 28}" class="rule" opacity="0.95"/>
+    <text x="116" y="{y_en - 2}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>
+{en_svg}
+    <text x="720" y="{y_en - 2}" text-anchor="end" class="mono" font-size="11.5" fill="{t['muted']}">↗</text>
+    <text x="154" y="{y_en + 25}" class="zh" font-size="14.5">{zh_spans}</text>
+    <line x1="154" y1="{y_en + 34}" x2="720" y2="{y_en + 34}" stroke="{t['underline']}" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
   </g>"""
 
     return wrap_svg(height, f"Sonnet Line {num}", common_css(t), body)
@@ -404,26 +480,33 @@ def build_s3_label(theme_name: str) -> str:
 
 def build_s4(theme_name: str) -> str:
     t = THEMES[theme_name]
-    body = f"""  <g class="line-in" style="animation-delay: 3.35s;">
+    verse_cap = 26.0
+    verse_sw = 0.24 if theme_name == "light" else 0.14
+    p13, _, _, b13 = text_to_svg_paths(TITLE_FONT, "So let these quiet commits mark the hours I keep,", target_cap_height=verse_cap, tracking=0.006)
+    p14, _, _, b14 = text_to_svg_paths(TITLE_FONT, "While code runs on long after cities sleep.", target_cap_height=verse_cap, tracking=0.006)
+    svg13 = render_ink_paths(p13, 192, 78 - b13, t["ink"], stroke_width=verse_sw)
+    svg14 = render_ink_paths(p14, 192, 144 - b14, t["ink"], stroke_width=verse_sw)
+
+    body = f"""  <g class="line-in">
     <text x="192" y="30" class="zh-muted" font-size="12.5">IV. 合</text>
     <text x="234" y="29.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE COUPLET</text>
   </g>
 
   <!-- Indented couplet margin rule -->
-  <line x1="170" y1="50" x2="170" y2="164" class="rule" opacity="0.9"/>
+  <line x1="170" y1="52" x2="170" y2="172" class="rule" opacity="0.9"/>
 
-  <g class="line-in" style="animation-delay: 3.45s;">
-    <text x="154" y="74" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">13</text>
-    <text x="192" y="75" class="en" font-size="19.5">So let these quiet commits mark the hours I keep,</text>
-    <text x="192" y="98" class="zh" font-size="14.5">便让这些静默的提交，记下我守过的长夜，</text>
+  <g class="line-in">
+    <text x="154" y="76" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">13</text>
+{svg13}
+    <text x="192" y="103" class="zh" font-size="14.5">便让这些静默的提交，记下我守过的长夜，</text>
   </g>
 
-  <g class="line-in" style="animation-delay: 3.70s;">
-    <text x="154" y="135" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">14</text>
-    <text x="192" y="136" class="en" font-size="19.5">While code runs on long after cities sleep.</text>
-    <text x="192" y="159" class="zh" font-size="14.5">当城市沉睡之后，代码仍在深处长流。</text>
+  <g class="line-in">
+    <text x="154" y="142" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">14</text>
+{svg14}
+    <text x="192" y="169" class="zh" font-size="14.5">当城市沉睡之后，代码仍在深处长流。</text>
   </g>"""
-    return wrap_svg(184, "Sonnet Couplet (Lines 13-14)", common_css(t), body)
+    return wrap_svg(194, "Sonnet Couplet (Lines 13-14)", common_css(t), body)
 
 
 def build_colophon(
