@@ -132,29 +132,29 @@ def reframe(raw_svg: str, mode: str) -> str:
 
     <!-- Quiet editorial stats tucked inside the upper-right negative space -->
     <g text-anchor="end">
-      <text x="720" y="34" class="mono" font-size="8.5" letter-spacing="0.2em" fill="{p['muted']}">BEST STREAK</text>
-      <text x="720" y="51" class="mono" font-size="11.5" font-weight="500" letter-spacing="0.08em" fill="{p['ink']}">{best_label}</text>
+      <text x="720" y="34" class="mono" font-size="9.5" letter-spacing="0.2em" fill="{p['muted']}">BEST STREAK</text>
+      <text x="720" y="53" class="mono" font-size="13" font-weight="500" letter-spacing="0.06em" fill="{p['ink']}">{best_label}</text>
 
-      <line x1="654" y1="64" x2="720" y2="64" stroke="{p['rule']}" stroke-width="0.75"/>
+      <line x1="646" y1="67" x2="720" y2="67" stroke="{p['rule']}" stroke-width="0.75"/>
 
-      <text x="720" y="82" class="mono" font-size="8.5" letter-spacing="0.2em" fill="{p['muted']}">PEAK DAY</text>
-      <text x="720" y="99" class="mono" font-size="11.5" font-weight="500" letter-spacing="0.08em" fill="{p['ink']}">{peak_label}</text>
+      <text x="720" y="86" class="mono" font-size="9.5" letter-spacing="0.2em" fill="{p['muted']}">PEAK DAY</text>
+      <text x="720" y="105" class="mono" font-size="13" font-weight="500" letter-spacing="0.06em" fill="{p['ink']}">{peak_label}</text>
 
-      <line x1="654" y1="112" x2="720" y2="112" stroke="{p['rule']}" stroke-width="0.75"/>
+      <line x1="646" y1="119" x2="720" y2="119" stroke="{p['rule']}" stroke-width="0.75"/>
 
-      <text x="720" y="130" class="mono" font-size="8.5" letter-spacing="0.2em" fill="{p['muted']}">AVERAGE</text>
-      <text x="720" y="147" class="mono" font-size="11.5" font-weight="500" letter-spacing="0.08em" fill="{p['ink']}">{avg_label}</text>
+      <text x="720" y="138" class="mono" font-size="9.5" letter-spacing="0.2em" fill="{p['muted']}">AVERAGE</text>
+      <text x="720" y="157" class="mono" font-size="13" font-weight="500" letter-spacing="0.06em" fill="{p['ink']}">{avg_label}</text>
     </g>
 
     <!-- Minimal monochrome scale legend in lower-left negative space -->
     <g transform="translate(154, 240)">
-      <text x="0" y="6.5" class="mono" font-size="8" letter-spacing="0.18em" fill="{p['muted']}">LESS</text>
-      <rect x="30" y="0" width="7" height="7" rx="1.2" fill="{p['c0']}" stroke="{p['rule']}" stroke-width="0.5"/>
-      <rect x="40" y="0" width="7" height="7" rx="1.2" fill="{p['c1']}"/>
-      <rect x="50" y="0" width="7" height="7" rx="1.2" fill="{p['c2']}"/>
-      <rect x="60" y="0" width="7" height="7" rx="1.2" fill="{p['c3']}"/>
-      <rect x="70" y="0" width="7" height="7" rx="1.2" fill="{p['c4']}"/>
-      <text x="84" y="6.5" class="mono" font-size="8" letter-spacing="0.18em" fill="{p['muted']}">MORE</text>
+      <text x="0" y="7" class="mono" font-size="9" letter-spacing="0.18em" fill="{p['muted']}">LESS</text>
+      <rect x="34" y="0" width="7.5" height="7.5" rx="1.2" fill="{p['c0']}" stroke="{p['rule']}" stroke-width="0.5"/>
+      <rect x="44.5" y="0" width="7.5" height="7.5" rx="1.2" fill="{p['c1']}"/>
+      <rect x="55" y="0" width="7.5" height="7.5" rx="1.2" fill="{p['c2']}"/>
+      <rect x="65.5" y="0" width="7.5" height="7.5" rx="1.2" fill="{p['c3']}"/>
+      <rect x="76" y="0" width="7.5" height="7.5" rx="1.2" fill="{p['c4']}"/>
+      <text x="90" y="7" class="mono" font-size="9" letter-spacing="0.18em" fill="{p['muted']}">MORE</text>
     </g>
   </g>
 </svg>

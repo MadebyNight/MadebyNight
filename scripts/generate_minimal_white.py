@@ -193,6 +193,12 @@ def common_css(t: dict[str, str]) -> str:
         fill: {t['sub']};
         letter-spacing: 0.04em;
       }}
+      .zh-muted {{
+        font-family: {SERIF_ZH};
+        font-weight: 400;
+        fill: {t['muted']};
+        letter-spacing: 0.06em;
+      }}
       .zh-bold {{
         font-weight: 700;
         fill: {t['ink']};
@@ -272,17 +278,17 @@ def build_header_s1(
 
     # Place flourished drop-cap 'W' delicately at left of line 01
     dc_x = 152.0
-    # Align baseline of 'W' cleanly near English line 01 baseline (y=292) with clearance above Chinese line
-    dc_y = 292.0 - dc_base + 1.0
-    first_rest_x = dc_x + dc_w - 7.5
+    # Align baseline of 'W' cleanly near English line 01 baseline (y=302) with clearance above Chinese line
+    dc_y = 302.0 - dc_base + 1.0
+    first_rest_x = dc_x + dc_w - 8.0
     title_sw = 0.65 if theme_name == "light" else 0.42
     dc_sw = 0.72 if theme_name == "light" else 0.48
 
     stanza1 = [
-        ("01", "hen daytime noise dissolves into the screen,", "当白昼的喧嚣在屏幕里退潮，", 292, 1.30, True),
-        ("02", "I shape quiet systems in the midnight glow,", "我在深夜的微光中筑起静默的骨架，", 346, 1.55, False),
-        ("03", "Where autonomous agents keep their routines clean,", "让自主运行的智能体各安其位，", 400, 1.80, False),
-        ("04", "And cloud meets local in a steady flow.", "让云端与本地在无声处平稳交汇。", 454, 2.05, False),
+        ("01", "hen daytime noise dissolves into the screen,", "当白昼的喧嚣在屏幕里退潮，", 302, 1.30, True),
+        ("02", "I shape quiet systems in the midnight glow,", "我在深夜的微光中筑起静默的骨架，", 362, 1.55, False),
+        ("03", "Where autonomous agents keep their routines clean,", "让自主运行的智能体各安其位，", 422, 1.80, False),
+        ("04", "And cloud meets local in a steady flow.", "让云端与本地在无声处平稳交汇。", 482, 2.05, False),
     ]
 
     rows_svg: list[str] = []
@@ -301,9 +307,9 @@ def build_header_s1(
             )
         rows_svg.append(
             f'  <g class="line-in" style="animation-delay: {delay:.2f}s;">\n'
-            f'    <text x="116" y="{y - 1}" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.08em">{num}</text>\n'
-            f'    <text x="{x_en:.2f}" y="{y}" class="en" font-size="17.5">{esc(en)}</text>\n'
-            f'    <text x="154" y="{y + 20}" class="zh" font-size="12.5">{esc(zh)}</text>\n'
+            f'    <text x="116" y="{y - 1}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>\n'
+            f'    <text x="{x_en:.2f}" y="{y}" class="en" font-size="19.5">{esc(en)}</text>\n'
+            f'    <text x="154" y="{y + 23}" class="zh" font-size="14.5">{esc(zh)}</text>\n'
             f"  </g>\n"
             f"{drop_block}"
         )
@@ -320,10 +326,10 @@ def build_header_s1(
 
     body = f"""  <!-- Top running header -->
   <g class="line-in" style="animation-delay: 0.05s;">
-    <text x="96" y="34" class="mono" font-size="9.5" letter-spacing="0.24em">SONNET I · 2026</text>
-    <circle cx="670" cy="30.5" r="2.8" fill="{t['accent']}" class="pulse-dot"/>
-    <circle cx="670" cy="30.5" r="2.8" fill="{t['accent']}"/>
-    <text x="724" y="34" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.16em" fill="{t['sub']}">Online</text>
+    <text x="96" y="34" class="mono" font-size="10.5" letter-spacing="0.22em">SONNET I · 2026</text>
+    <circle cx="662" cy="30.5" r="2.9" fill="{t['accent']}" class="pulse-dot"/>
+    <circle cx="662" cy="30.5" r="2.9" fill="{t['accent']}"/>
+    <text x="724" y="34" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.16em" fill="{t['sub']}">Online</text>
     <line x1="96" y1="48" x2="724" y2="48" class="rule"/>
   </g>
 
@@ -342,24 +348,24 @@ def build_header_s1(
 
   <!-- Subtitle -->
   <g class="line-in" style="animation-delay: 0.90s;">
-    <text x="410" y="198" text-anchor="middle" font-family="{SERIF_EN}" font-size="11.5" letter-spacing="0.2em" fill="{t['sub']}">
+    <text x="410" y="200" text-anchor="middle" font-family="{SERIF_EN}" font-size="12.5" letter-spacing="0.19em" fill="{t['sub']}">
       NOLAN CHEN · AI AGENT INFRASTRUCTURE
     </text>
   </g>
 
   <!-- Stanza I header -->
   <g class="line-in" style="animation-delay: 1.15s;">
-    <text x="154" y="242" class="zh" font-size="11" fill="{t['muted']}">I. 起</text>
-    <text x="190" y="241.5" class="mono" font-size="9" letter-spacing="0.22em">/  THE OPENING</text>
+    <text x="154" y="248" class="zh-muted" font-size="12.5">I. 起</text>
+    <text x="196" y="247.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE OPENING</text>
   </g>
 
   <!-- Vertical margin hairline -->
-  <line x1="132" y1="262" x2="132" y2="492" class="rule" opacity="0.9"/>
+  <line x1="132" y1="268" x2="132" y2="526" class="rule" opacity="0.9"/>
 
   <!-- Quatrain I (lines 01-04) -->
 {chr(10).join(rows_svg)}"""
 
-    return wrap_svg(492, "Made by Night — Sonnet I (Lines 01-04)", common_css(t), body)
+    return wrap_svg(526, "Made by Night — Sonnet I (Lines 01-04)", common_css(t), body)
 
 
 def build_s2_line(
@@ -371,16 +377,16 @@ def build_s2_line(
     include_header: bool = False,
 ) -> str:
     t = THEMES[theme_name]
-    height = 98 if include_header else 56
-    y_en = 64 if include_header else 24
+    height = 108 if include_header else 64
+    y_en = 70 if include_header else 26
 
     header_block = ""
-    line_y0 = 36 if include_header else 0
+    line_y0 = 38 if include_header else 0
     if include_header:
         header_block = (
             f'  <g class="line-in" style="animation-delay: 2.20s;">\n'
-            f'    <text x="154" y="26" class="zh" font-size="11" fill="{t["muted"]}">II. 承</text>\n'
-            f'    <text x="190" y="25.5" class="mono" font-size="9" letter-spacing="0.22em">/  INSTRUMENTS &amp; WORKS</text>\n'
+            f'    <text x="154" y="28" class="zh-muted" font-size="12.5">II. 承</text>\n'
+            f'    <text x="196" y="27.5" class="mono" font-size="10" letter-spacing="0.2em">/  INSTRUMENTS &amp; WORKS</text>\n'
             f"  </g>\n"
         )
 
@@ -395,11 +401,11 @@ def build_s2_line(
 
     body = f"""{header_block}  <line x1="132" y1="{line_y0}" x2="132" y2="{height}" class="rule" opacity="0.9"/>
   <g class="line-in" style="animation-delay: {delay:.2f}s;">
-    <text x="116" y="{y_en - 1}" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.08em">{num}</text>
-    <text x="154" y="{y_en}" class="en" font-size="17.5">{en_spans}</text>
-    <text x="720" y="{y_en - 1}" text-anchor="end" class="mono" font-size="10.5" fill="{t['muted']}">↗</text>
-    <text x="154" y="{y_en + 20}" class="zh" font-size="12.5">{zh_spans}</text>
-    <line x1="154" y1="{y_en + 28}" x2="720" y2="{y_en + 28}" stroke="{t['underline']}" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
+    <text x="116" y="{y_en - 1}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>
+    <text x="154" y="{y_en}" class="en" font-size="19.5">{en_spans}</text>
+    <text x="720" y="{y_en - 1}" text-anchor="end" class="mono" font-size="11.5" fill="{t['muted']}">↗</text>
+    <text x="154" y="{y_en + 23}" class="zh" font-size="14.5">{zh_spans}</text>
+    <line x1="154" y1="{y_en + 32}" x2="720" y2="{y_en + 32}" stroke="{t['underline']}" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
   </g>"""
 
     return wrap_svg(height, f"Sonnet Line {num}", common_css(t), body)
@@ -407,37 +413,37 @@ def build_s2_line(
 
 def build_s3_label(theme_name: str) -> str:
     t = THEMES[theme_name]
-    body = f"""  <line x1="132" y1="0" x2="132" y2="54" class="rule" opacity="0.9"/>
+    body = f"""  <line x1="132" y1="0" x2="132" y2="56" class="rule" opacity="0.9"/>
   <g class="line-in" style="animation-delay: 3.15s;">
-    <text x="116" y="42" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.06em">09–12</text>
-    <text x="154" y="42" class="zh" font-size="11" fill="{t['muted']}">III. 时间的刻度</text>
-    <text x="242" y="41.5" class="mono" font-size="9" letter-spacing="0.22em">/  THE MEASURE OF TIME</text>
+    <text x="116" y="42" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.06em">09–12</text>
+    <text x="154" y="42" class="zh-muted" font-size="12.5">III. 时间的刻度</text>
+    <text x="260" y="41.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE MEASURE OF TIME</text>
   </g>"""
-    return wrap_svg(54, "III. The Measure of Time (Lines 09-12)", common_css(t), body)
+    return wrap_svg(56, "III. The Measure of Time (Lines 09-12)", common_css(t), body)
 
 
 def build_s4(theme_name: str) -> str:
     t = THEMES[theme_name]
     body = f"""  <g class="line-in" style="animation-delay: 3.35s;">
-    <text x="192" y="28" class="zh" font-size="11" fill="{t['muted']}">IV. 合</text>
-    <text x="228" y="27.5" class="mono" font-size="9" letter-spacing="0.22em">/  THE COUPLET</text>
+    <text x="192" y="30" class="zh-muted" font-size="12.5">IV. 合</text>
+    <text x="234" y="29.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE COUPLET</text>
   </g>
 
   <!-- Indented couplet margin rule -->
-  <line x1="170" y1="46" x2="170" y2="146" class="rule" opacity="0.9"/>
+  <line x1="170" y1="50" x2="170" y2="164" class="rule" opacity="0.9"/>
 
   <g class="line-in" style="animation-delay: 3.45s;">
-    <text x="154" y="69" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.08em">13</text>
-    <text x="192" y="70" class="en" font-size="17.5">So let these quiet commits mark the hours I keep,</text>
-    <text x="192" y="90" class="zh" font-size="12.5">便让这些静默的提交，记下我守过的长夜，</text>
+    <text x="154" y="74" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">13</text>
+    <text x="192" y="75" class="en" font-size="19.5">So let these quiet commits mark the hours I keep,</text>
+    <text x="192" y="98" class="zh" font-size="14.5">便让这些静默的提交，记下我守过的长夜，</text>
   </g>
 
   <g class="line-in" style="animation-delay: 3.70s;">
-    <text x="154" y="123" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.08em">14</text>
-    <text x="192" y="124" class="en" font-size="17.5">While code runs on long after cities sleep.</text>
-    <text x="192" y="144" class="zh" font-size="12.5">当城市沉睡之后，代码仍在深处长流。</text>
+    <text x="154" y="135" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">14</text>
+    <text x="192" y="136" class="en" font-size="19.5">While code runs on long after cities sleep.</text>
+    <text x="192" y="159" class="zh" font-size="14.5">当城市沉睡之后，代码仍在深处长流。</text>
   </g>"""
-    return wrap_svg(166, "Sonnet Couplet (Lines 13-14)", common_css(t), body)
+    return wrap_svg(184, "Sonnet Couplet (Lines 13-14)", common_css(t), body)
 
 
 def build_colophon(
@@ -468,20 +474,20 @@ def build_colophon(
 
   <!-- Clickable personal site anchor -->
   <g class="line-in" style="animation-delay: 4.35s;">
-    <circle cx="320" cy="112" r="2.4" fill="{t['accent']}"/>
-    <text x="418" y="115.5" text-anchor="middle" class="mono" font-size="11.5" letter-spacing="0.18em" fill="{t['ink']}">madebynight.top ↗</text>
-    <line x1="312" y1="124" x2="508" y2="124" stroke="{t['underline']}" stroke-width="0.75" stroke-dasharray="1.5 3.5"/>
-    <text x="410" y="148" text-anchor="middle" class="mono" font-size="8.8" letter-spacing="0.22em">TYPESET IN SVG · ZERO RUNTIME APIS · 2026</text>
+    <circle cx="314" cy="112" r="2.5" fill="{t['accent']}"/>
+    <text x="418" y="116" text-anchor="middle" class="mono" font-size="12.5" letter-spacing="0.18em" fill="{t['ink']}">madebynight.top ↗</text>
+    <line x1="306" y1="126" x2="514" y2="126" stroke="{t['underline']}" stroke-width="0.75" stroke-dasharray="1.5 3.5"/>
+    <text x="410" y="150" text-anchor="middle" class="mono" font-size="9.8" letter-spacing="0.2em">TYPESET IN SVG · ZERO RUNTIME APIS · 2026</text>
   </g>"""
-    return wrap_svg(168, "Nolan Chen — madebynight.top", common_css(t), body)
+    return wrap_svg(172, "Nolan Chen — madebynight.top", common_css(t), body)
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    title_data = text_to_svg_paths(TITLE_FONT, "Made by Night", target_height=76.0, tracking=0.01)
-    dropcap_data = text_to_svg_paths(TITLE_FONT, "W", target_cap_height=34.0)
-    sign_data = text_to_svg_paths(SIGN_FONT, "Nolan Chen", target_height=52.0, tracking=0.015)
+    title_data = text_to_svg_paths(TITLE_FONT, "Made by Night", target_height=82.0, tracking=0.01)
+    dropcap_data = text_to_svg_paths(TITLE_FONT, "W", target_cap_height=38.0)
+    sign_data = text_to_svg_paths(SIGN_FONT, "Nolan Chen", target_height=56.0, tracking=0.015)
 
     stanza2_lines = [
         (

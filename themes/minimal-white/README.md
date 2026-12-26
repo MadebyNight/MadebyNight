@@ -35,10 +35,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="./assets/sonnet-s2-08-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/sonnet-s2-08-light.svg" />
   <img alt="08 · deep-chat — Lightweight Android client for DeepSeek" src="./assets/sonnet-s2-08-light.svg" width="820" />
-</picture></a>
-
-<br/><br/>
-
+</picture></a><br/>
 <!-- Stanza III: The Measure of Time (09–12) -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/sonnet-s3-label-dark.svg" />
