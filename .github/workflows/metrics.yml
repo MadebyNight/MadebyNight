@@ -1,5 +1,5 @@
-# lowlighter/metrics — Static SVG baking workflow (Dark / Light dual theme)
-# Bakes overview, coding habits, and 3D isometric contribution calendar into assets/
+# lowlighter/metrics — Minimal monochrome 3D isometric calendar (Light / Dark)
+# Transparent background, borderless sculpture synced to themes/minimal-white/
 # Required Secret: METRICS_TOKEN (see SETUP.md for minimal scopes)
 
 name: Bake Profile Metrics
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   metrics:
-    name: Bake (${{ matrix.theme }})
+    name: Bake isometric calendar (${{ matrix.theme }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -33,132 +33,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - theme: dark
-            bg: "#0d1117"
-            fg: "#c9d1d9"
-            title: "#f0f6fc"
-            muted: "#8b949e"
-            border: "#30363d"
-            accent: "#818cf8"
-            chart_accent: "#38bdf8"
-            iso_base: "#161b22"
           - theme: light
-            bg: "#ffffff"
-            fg: "#24292f"
-            title: "#0f172a"
-            muted: "#57606a"
-            border: "#d0d7de"
-            accent: "#4f46e5"
-            chart_accent: "#0284c7"
-            iso_base: "#ebedf0"
+            fg: "#111827"
+            muted: "#71717A"
+            c0: "#f4f4f5"
+            c1: "#d4d4d8"
+            c2: "#a1a1aa"
+            c3: "#52525b"
+            c4: "#18181b"
+          - theme: dark
+            fg: "#f3f4f6"
+            muted: "#9ca3af"
+            c0: "#161b22"
+            c1: "#262c36"
+            c2: "#484f58"
+            c3: "#8b949e"
+            c4: "#e6edf3"
 
     steps:
-      # 1) Overview & Top Languages card (Left Bento tile)
-      - name: Bake overview & languages (${{ matrix.theme }})
+      - name: Bake monochrome 3D isometric calendar (${{ matrix.theme }})
         uses: lowlighter/metrics@latest
         with:
-          filename: assets/metrics-overview-${{ matrix.theme }}.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          committer_token: ${{ secrets.GITHUB_TOKEN }}
-          committer_branch: main
-          committer_message: "chore(metrics): update ${filename} [skip ci]"
-          output_action: commit
-          retries_output_action: 3
-          use_prebuilt_image: yes
-          user: MadebyNight
-          template: classic
-          base: header, community, repositories, metadata
-          config_display: regular
-          config_padding: 0, 8%
-          config_timezone: Asia/Shanghai
-          config_order: base.header, base.repositories, base.community, languages, base.metadata
-          plugin_languages: yes
-          plugin_languages_limit: 6
-          plugin_languages_other: yes
-          plugin_languages_sections: most-used
-          plugin_languages_details: bytes-size, percentage
-          extras_css: |
-            svg {
-              background-color: ${{ matrix.bg }};
-              color: ${{ matrix.muted }};
-              border: 1px solid ${{ matrix.border }};
-              border-radius: 12px;
-              box-sizing: border-box;
-            }
-            h1, h2, h3 {
-              color: ${{ matrix.accent }};
-            }
-            h1 {
-              color: ${{ matrix.title }};
-            }
-            .field, .item, .label {
-              color: ${{ matrix.fg }};
-            }
-            .field svg {
-              fill: ${{ matrix.muted }};
-            }
-            .chart-bars .horizontal .bar {
-              border-radius: 4px;
-            }
-            footer {
-              color: ${{ matrix.muted }};
-            }
-
-      # 2) Coding Habits card (Right Bento tile)
-      - name: Bake coding habits (${{ matrix.theme }})
-        uses: lowlighter/metrics@latest
-        with:
-          filename: assets/metrics-habits-${{ matrix.theme }}.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          committer_token: ${{ secrets.GITHUB_TOKEN }}
-          committer_branch: main
-          committer_message: "chore(metrics): update ${filename} [skip ci]"
-          output_action: commit
-          retries_output_action: 3
-          use_prebuilt_image: yes
-          user: MadebyNight
-          template: classic
-          base: ""
-          config_display: regular
-          config_padding: 0, 8%
-          config_timezone: Asia/Shanghai
-          plugin_habits: yes
-          plugin_habits_from: 200
-          plugin_habits_days: 30
-          plugin_habits_facts: yes
-          plugin_habits_charts: yes
-          plugin_habits_charts_type: classic
-          plugin_habits_trim: yes
-          extras_css: |
-            svg {
-              background-color: ${{ matrix.bg }};
-              color: ${{ matrix.muted }};
-              border: 1px solid ${{ matrix.border }};
-              border-radius: 12px;
-              box-sizing: border-box;
-            }
-            h1, h2, h3 {
-              color: ${{ matrix.accent }};
-            }
-            .field, .item, .label {
-              color: ${{ matrix.fg }};
-            }
-            .field svg {
-              fill: ${{ matrix.muted }};
-            }
-            .chart-bars .entry .value {
-              color: ${{ matrix.muted }};
-            }
-            .chart-bars .entry .bar {
-              background-color: ${{ matrix.chart_accent }};
-              border-radius: 3px;
-            }
-
-      # 3) 3D Isometric Full-Year Contribution Calendar (Full-width Bento tile)
-      - name: Bake 3D isometric calendar (${{ matrix.theme }})
-        uses: lowlighter/metrics@latest
-        with:
-          filename: assets/metrics-isocalendar-${{ matrix.theme }}.svg
+          filename: assets/metrics-${{ matrix.theme }}.svg
           token: ${{ secrets.METRICS_TOKEN }}
           committer_token: ${{ secrets.GITHUB_TOKEN }}
           committer_branch: main
@@ -170,27 +66,37 @@ jobs:
           template: classic
           base: ""
           config_display: large
-          config_padding: 0, 6%
+          config_padding: 0, 2%
           config_timezone: Asia/Shanghai
           plugin_isocalendar: yes
           plugin_isocalendar_duration: full-year
           extras_css: |
-            svg {
-              background-color: ${{ matrix.bg }};
+            svg, .isocalendar {
+              background: transparent !important;
+              border: none !important;
               color: ${{ matrix.muted }};
-              border: 1px solid ${{ matrix.border }};
-              border-radius: 12px;
-              box-sizing: border-box;
             }
             h1, h2, h3 {
-              color: ${{ matrix.accent }};
+              color: ${{ matrix.muted }};
+              font-weight: 400;
+              letter-spacing: 0.08em;
             }
             .field, .calendar .name, .calendar .value {
               color: ${{ matrix.fg }};
             }
-            .calendar .empty {
-              fill: ${{ matrix.iso_base }};
+            .field svg {
+              fill: ${{ matrix.muted }};
+            }
+            /* Replace GitHub greens with pure architectural monochrome scale */
+            path[fill="#ebedf0" i], rect[fill="#ebedf0" i] { fill: ${{ matrix.c0 }} !important; }
+            path[fill="#9be9a8" i], rect[fill="#9be9a8" i] { fill: ${{ matrix.c1 }} !important; }
+            path[fill="#40c463" i], rect[fill="#40c463" i] { fill: ${{ matrix.c2 }} !important; }
+            path[fill="#30a14e" i], rect[fill="#30a14e" i] { fill: ${{ matrix.c3 }} !important; }
+            path[fill="#216e39" i], rect[fill="#216e39" i] { fill: ${{ matrix.c4 }} !important; }
+            /* Fallback grayscale filter for dark-mode palettes */
+            svg.isocalendar g {
+              filter: saturate(0);
             }
             footer {
-              color: ${{ matrix.muted }};
+              display: none;
             }

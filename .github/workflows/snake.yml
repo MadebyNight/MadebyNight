@@ -1,4 +1,4 @@
-# Platane/snk — Contribution snake animation workflow (Dark / Light dual theme)
+# Platane/snk — Monochrome contribution snake workflow (Light / Dark)
 # Commits assets/snake-light.svg and assets/snake-dark.svg directly to main
 # Uses only the built-in GITHUB_TOKEN (no extra Personal Access Token required)
 
@@ -33,13 +33,13 @@ jobs:
         with:
           ref: main
 
-      - name: Generate snake SVG animations
+      - name: Generate monochrome snake SVG animations
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            assets/snake-light.svg?palette=github-light&color_snake=#4f46e5
-            assets/snake-dark.svg?palette=github-dark&color_snake=#818cf8
+            assets/snake-light.svg?color_snake=#111827&color_dots=#f4f4f5,#d4d4d8,#a1a1aa,#52525b,#18181b
+            assets/snake-dark.svg?color_snake=#f3f4f6&color_dots=#161b22,#262c36,#484f58,#8b949e,#e6edf3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
