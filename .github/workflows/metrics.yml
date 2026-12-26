@@ -1,6 +1,6 @@
 # lowlighter/metrics — Minimal monochrome 3D isometric calendar (Light / Dark)
 # Transparent background, borderless sculpture synced to themes/minimal-white/
-# Required Secret: METRICS_TOKEN (see SETUP.md for minimal scopes)
+# Required Secret: PROFILE_METRICS (see SETUP.md for minimal scopes)
 
 name: Bake Profile Metrics
 
@@ -55,7 +55,7 @@ jobs:
         uses: lowlighter/metrics@latest
         with:
           filename: assets/metrics-${{ matrix.theme }}.svg
-          token: ${{ secrets.METRICS_TOKEN }}
+          token: ${{ secrets.PROFILE_METRICS }}
           committer_token: ${{ secrets.GITHUB_TOKEN }}
           committer_branch: main
           committer_message: "chore(metrics): update ${filename} [skip ci]"

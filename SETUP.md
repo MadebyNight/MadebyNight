@@ -2,7 +2,7 @@
 
 本仓库已按**零第三方运行时 API、Dark/Light 双主题、Bento Grid 排版**完成初始化。完成以下 4 步即可正式上线：
 
-## 1. 创建 Personal Access Token (`METRICS_TOKEN`)
+## 1. 创建 Personal Access Token (`PROFILE_METRICS`)
 
 `snake.yml` 仅使用内置 `GITHUB_TOKEN`，**不需要额外配置**；  
 `metrics.yml` 使用 `lowlighter/metrics` 拉取统计与 3D 贡献日历，需要创建一个 PAT：
@@ -25,7 +25,7 @@
 进入仓库 [`MadebyNight/MadebyNight`](https://github.com/MadebyNight/MadebyNight) 的 **Settings**：
 
 1. **Secrets and variables → Actions → New repository secret**
-   - **Name**: `METRICS_TOKEN`
+   - **Name**: `PROFILE_METRICS`
    - **Secret**: 粘贴第 1 步生成的 Token
 2. **Actions → General → Workflow permissions**
    - 勾选 **Read and write permissions**
@@ -62,5 +62,5 @@ git push origin main
 
 - **首页部分图片暂时裂图**：首次推送后需先手动触发一次 `metrics.yml` 和 `snake.yml`，待 `assets/` 下生成对应 SVG 后即恢复正常。
 - **`metrics.yml` 报错 `403 Resource not accessible by integration`**：检查第 2 步是否已开启 `Read and write permissions`。
-- **`metrics.yml` 报错 `Bad credentials` / 限流**：检查 `METRICS_TOKEN` 是否填写正确或已过期。
+- **`metrics.yml` 报错 `Bad credentials` / 限流**：检查 `PROFILE_METRICS` 是否填写正确或已过期。
 - **切换主题后颜色没变**：GitHub 右上角 **Settings → Appearance → Theme mode** 切换后刷新页面；本方案使用 `<picture>` + `prefers-color-scheme`，直接响应 GitHub 主题设置。
