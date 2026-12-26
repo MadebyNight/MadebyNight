@@ -1,5 +1,5 @@
-# lowlighter/metrics — Minimal monochrome 3D isometric calendar (Light / Dark)
-# Transparent background, borderless sculpture synced to themes/minimal-white/
+# lowlighter/metrics — Monochrome 3D isometric calendar reframed to sonnet grid
+# Fetches raw isocalendar SVG once, then reframes into Light/Dark 820px SVGs
 # Required Secret: PROFILE_METRICS (see SETUP.md for minimal scopes)
 
 name: Bake Profile Metrics
@@ -14,6 +14,7 @@ on:
       - main
     paths:
       - ".github/workflows/metrics.yml"
+      - "scripts/reframe_metrics.py"
 
 permissions:
   contents: write
@@ -24,43 +25,21 @@ concurrency:
 
 jobs:
   metrics:
-    name: Bake isometric calendar (${{ matrix.theme }})
+    name: Bake & reframe isometric calendar
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      # Sequential so commits to main never collide
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        include:
-          - theme: light
-            fg: "#111827"
-            muted: "#71717A"
-            c0: "#f4f4f5"
-            c1: "#d4d4d8"
-            c2: "#a1a1aa"
-            c3: "#52525b"
-            c4: "#18181b"
-          - theme: dark
-            fg: "#f3f4f6"
-            muted: "#9ca3af"
-            c0: "#161b22"
-            c1: "#262c36"
-            c2: "#484f58"
-            c3: "#8b949e"
-            c4: "#e6edf3"
-
     steps:
-      - name: Bake monochrome 3D isometric calendar (${{ matrix.theme }})
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Render raw 3D isometric calendar
         uses: lowlighter/metrics@latest
         with:
-          filename: assets/metrics-${{ matrix.theme }}.svg
+          filename: metrics-raw.svg
           token: ${{ secrets.PROFILE_METRICS }}
-          committer_token: ${{ secrets.GITHUB_TOKEN }}
-          committer_branch: main
-          committer_message: "chore(metrics): update ${filename} [skip ci]"
-          output_action: commit
-          retries_output_action: 3
+          output_action: none
           use_prebuilt_image: yes
           user: MadebyNight
           template: classic
@@ -70,33 +49,22 @@ jobs:
           config_timezone: Asia/Shanghai
           plugin_isocalendar: yes
           plugin_isocalendar_duration: full-year
-          extras_css: |
-            svg, .isocalendar {
-              background: transparent !important;
-              border: none !important;
-              color: ${{ matrix.muted }};
-            }
-            h1, h2, h3 {
-              color: ${{ matrix.muted }};
-              font-weight: 400;
-              letter-spacing: 0.08em;
-            }
-            .field, .calendar .name, .calendar .value {
-              color: ${{ matrix.fg }};
-            }
-            .field svg {
-              fill: ${{ matrix.muted }};
-            }
-            /* Replace GitHub greens with pure architectural monochrome scale */
-            path[fill="#ebedf0" i], rect[fill="#ebedf0" i] { fill: ${{ matrix.c0 }} !important; }
-            path[fill="#9be9a8" i], rect[fill="#9be9a8" i] { fill: ${{ matrix.c1 }} !important; }
-            path[fill="#40c463" i], rect[fill="#40c463" i] { fill: ${{ matrix.c2 }} !important; }
-            path[fill="#30a14e" i], rect[fill="#30a14e" i] { fill: ${{ matrix.c3 }} !important; }
-            path[fill="#216e39" i], rect[fill="#216e39" i] { fill: ${{ matrix.c4 }} !important; }
-            /* Fallback grayscale filter for dark-mode palettes */
-            svg.isocalendar g {
-              filter: saturate(0);
-            }
-            footer {
-              display: none;
-            }
+
+      - name: Reframe into monochrome Light & Dark sonnet cards
+        run: |
+          python3 scripts/reframe_metrics.py --input metrics-raw.svg --output assets/metrics-light.svg --mode light
+          python3 scripts/reframe_metrics.py --input metrics-raw.svg --output assets/metrics-dark.svg --mode dark
+          rm -f metrics-raw.svg
+
+      - name: Commit updated metrics SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/metrics-light.svg assets/metrics-dark.svg
+          if git diff --cached --quiet; then
+            echo "No changes to metrics SVGs."
+            exit 0
+          fi
+          git commit -m "chore(metrics): update monochrome 3D calendar [skip ci]"
+          git pull --rebase origin main
+          git push origin main

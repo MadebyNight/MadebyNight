@@ -407,15 +407,13 @@ def build_s2_line(
 
 def build_s3_label(theme_name: str) -> str:
     t = THEMES[theme_name]
-    body = f"""  <g class="line-in" style="animation-delay: 3.15s;">
-    <line x1="96" y1="18" x2="724" y2="18" class="rule"/>
-    <text x="410" y="54" text-anchor="middle" font-size="10.5" letter-spacing="0.18em">
-      <tspan class="mono" font-size="9.5">09–12  ·  </tspan>
-      <tspan class="zh" font-size="12" fill="{t['sub']}" letter-spacing="0.12em">III. 时间的刻度</tspan>
-      <tspan class="mono" font-size="9.2" letter-spacing="0.2em">  /  THE MEASURE OF TIME</tspan>
-    </text>
+    body = f"""  <line x1="132" y1="0" x2="132" y2="54" class="rule" opacity="0.9"/>
+  <g class="line-in" style="animation-delay: 3.15s;">
+    <text x="116" y="42" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.06em">09–12</text>
+    <text x="154" y="42" class="zh" font-size="11" fill="{t['muted']}">III. 时间的刻度</text>
+    <text x="242" y="41.5" class="mono" font-size="9" letter-spacing="0.22em">/  THE MEASURE OF TIME</text>
   </g>"""
-    return wrap_svg(72, "III. The Measure of Time (Lines 09-12)", common_css(t), body)
+    return wrap_svg(54, "III. The Measure of Time (Lines 09-12)", common_css(t), body)
 
 
 def build_s4(theme_name: str) -> str:

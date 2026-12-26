@@ -44,10 +44,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="./assets/sonnet-s3-label-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/sonnet-s3-label-light.svg" />
   <img alt="09–12 · III. 时间的刻度 / THE MEASURE OF TIME" src="./assets/sonnet-s3-label-light.svg" width="820" />
-</picture>
-
-<br/>
-
+</picture><br/>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/metrics-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/metrics-light.svg" />
