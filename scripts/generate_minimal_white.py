@@ -488,7 +488,7 @@ def build_s2_line(
 
     verse_cap = 26.0
     normal_sw = 0.24 if theme_name == "light" else 0.14
-    bold_sw = 0.78 if theme_name == "light" else 0.54
+    bold_sw = normal_sw
     en_items, _, _, en_base = text_to_svg_paths_styled(TITLE_FONT, en_parts, target_cap_height=verse_cap, tracking=0.006)
     en_svg = render_styled_ink_paths(en_items, 154, y_en - en_base, t["ink"], normal_sw=normal_sw, bold_sw=bold_sw)
 
