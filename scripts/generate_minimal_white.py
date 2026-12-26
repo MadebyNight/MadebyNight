@@ -39,7 +39,7 @@ THEMES = {
     "dark": {
         "ink": "#F3F4F6",
         "sub": "#9CA3AF",
-        "muted": "#484F58",
+        "muted": "#8B949E",
         "rule": "#262C36",
         "accent": "#34D399",
         "underline": "#374151",
@@ -157,18 +157,16 @@ def render_ink_paths(
     ty: float,
     color: str,
     stroke_width: float,
-    delay: float,
-    duration: float = 1.4,
+    delay: float = 0.0,
+    duration: float = 0.0,
     group_cls: str = "ink-path",
 ) -> str:
+    # Always render immediately readable (fill-opacity: 1 on frame 0)
     lines = [f'<g transform="translate({tx:.2f}, {ty:.2f})" class="{group_cls}">']
-    for i, d in enumerate(paths):
-        p_delay = delay + i * 0.055
+    for d in paths:
         lines.append(
             f'  <path d="{d}" fill="{color}" stroke="{color}" stroke-width="{stroke_width:.2f}" '
-            f'stroke-linejoin="round" stroke-linecap="round" pathLength="100" '
-            f'style="animation: pen-draw {duration:.2f}s cubic-bezier(0.32, 0.08, 0.24, 1) {p_delay:.2f}s both, '
-            f'ink-fill 0.65s ease-out {p_delay + duration * 0.52:.2f}s both;"/>'
+            f'stroke-linejoin="round" stroke-linecap="round"/>'
         )
     lines.append("</g>")
     return "\n".join(lines)
@@ -213,36 +211,18 @@ def common_css(t: dict[str, str]) -> str:
         fill: none;
       }}
       .ink-path path {{
-        stroke-dasharray: 100;
-        stroke-dashoffset: 100;
-        fill-opacity: 0;
+        fill-opacity: 1;
       }}
       .line-in {{
-        opacity: 0;
-        animation: ink-reveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+        opacity: 1;
       }}
       .flourish {{
-        stroke-dasharray: 100;
-        stroke-dashoffset: 100;
         fill: none;
-        animation: pen-draw 1.1s cubic-bezier(0.32, 0.08, 0.24, 1) both;
       }}
       .pulse-dot {{
         animation: breathe 3.4s ease-in-out infinite;
         transform-box: fill-box;
         transform-origin: center;
-      }}
-      @keyframes pen-draw {{
-        from {{ stroke-dashoffset: 100; }}
-        to {{ stroke-dashoffset: 0; }}
-      }}
-      @keyframes ink-fill {{
-        from {{ fill-opacity: 0; }}
-        to {{ fill-opacity: 1; }}
-      }}
-      @keyframes ink-reveal {{
-        from {{ opacity: 0; transform: translateY(4px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
       }}
       @keyframes breathe {{
         0%, 100% {{ transform: scale(1); opacity: 0.55; }}
@@ -399,8 +379,8 @@ def build_s2_line(
         for txt, bold in zh_parts
     )
 
-    body = f"""{header_block}  <line x1="132" y1="{line_y0}" x2="132" y2="{height}" class="rule" opacity="0.9"/>
-  <g class="line-in" style="animation-delay: {delay:.2f}s;">
+    body = f"""{header_block}  <g class="line-in" style="animation-delay: {delay:.2f}s;">
+    <line x1="132" y1="{y_en - 15}" x2="132" y2="{y_en + 26}" class="rule" opacity="0.95"/>
     <text x="116" y="{y_en - 1}" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.08em">{num}</text>
     <text x="154" y="{y_en}" class="en" font-size="19.5">{en_spans}</text>
     <text x="720" y="{y_en - 1}" text-anchor="end" class="mono" font-size="11.5" fill="{t['muted']}">↗</text>
@@ -413,8 +393,8 @@ def build_s2_line(
 
 def build_s3_label(theme_name: str) -> str:
     t = THEMES[theme_name]
-    body = f"""  <line x1="132" y1="0" x2="132" y2="56" class="rule" opacity="0.9"/>
-  <g class="line-in" style="animation-delay: 3.15s;">
+    body = f"""  <g class="line-in">
+    <line x1="132" y1="29" x2="132" y2="45" class="rule" opacity="0.95"/>
     <text x="116" y="42" text-anchor="end" class="mono" font-size="10.5" letter-spacing="0.06em">09–12</text>
     <text x="154" y="42" class="zh-muted" font-size="12.5">III. 时间的刻度</text>
     <text x="260" y="41.5" class="mono" font-size="10" letter-spacing="0.2em">/  THE MEASURE OF TIME</text>

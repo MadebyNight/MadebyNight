@@ -36,8 +36,8 @@ PALETTES = {
     "dark": {
         "ink": "#F3F4F6",
         "sub": "#9CA3AF",
-        "muted": "#6E7681",
-        "dust": "#30363D",
+        "muted": "#8B949E",
+        "dust": "#484F58",
         "border": "#262C36",
         "stroke_w": 0.24,
     },
@@ -57,15 +57,13 @@ def build_epigraph(mode: str, l1_data, l2_data) -> str:
     y1 = baseline_1 - b1
     y2 = baseline_2 - b2
 
-    def render_line(paths: list[str], tx: float, ty: float, start_delay: float, step: float, dur: float) -> str:
+    def render_line(paths: list[str], tx: float, ty: float, start_delay: float = 0.0, step: float = 0.0, dur: float = 0.0) -> str:
+        # Immediately crisp and legible on frame 0 (no blank initial load on GitHub)
         out = [f'<g transform="translate({tx:.2f}, {ty:.2f})" class="ink-path">']
-        for idx, d in enumerate(paths):
-            delay = start_delay + idx * step
+        for d in paths:
             out.append(
                 f'  <path d="{d}" fill="{p["ink"]}" stroke="{p["ink"]}" stroke-width="{p["stroke_w"]:.2f}" '
-                f'stroke-linejoin="round" stroke-linecap="round" pathLength="100" '
-                f'style="animation: pen-draw {dur:.2f}s cubic-bezier(0.32, 0.08, 0.24, 1) {delay:.2f}s both, '
-                f'ink-fill 0.55s ease-out {delay + dur * 0.5:.2f}s both;"/>'
+                f'stroke-linejoin="round" stroke-linecap="round"/>'
             )
         out.append("</g>")
         return "\n".join(out)
@@ -83,31 +81,16 @@ def build_epigraph(mode: str, l1_data, l2_data) -> str:
         fill: {p['muted']};
       }}
       .ink-path path {{
-        stroke-dasharray: 100;
-        stroke-dashoffset: 100;
-        fill-opacity: 0;
+        fill-opacity: 1;
       }}
       .fade-soft {{
-        opacity: 0;
-        animation: fade-in 1.2s ease-out both;
+        opacity: 1;
       }}
       .tw-a {{ animation: twinkle 5.8s ease-in-out infinite; }}
       .tw-b {{ animation: twinkle 7.4s ease-in-out 1.6s infinite; }}
       .tw-c {{ animation: twinkle 6.5s ease-in-out 0.9s infinite; }}
-      @keyframes pen-draw {{
-        from {{ stroke-dashoffset: 100; }}
-        to {{ stroke-dashoffset: 0; }}
-      }}
-      @keyframes ink-fill {{
-        from {{ fill-opacity: 0; }}
-        to {{ fill-opacity: 1; }}
-      }}
-      @keyframes fade-in {{
-        from {{ opacity: 0; }}
-        to {{ opacity: 1; }}
-      }}
       @keyframes twinkle {{
-        0%, 100% {{ opacity: 0.28; }}
+        0%, 100% {{ opacity: 0.3; }}
         50% {{ opacity: 0.95; }}
       }}
     </style>

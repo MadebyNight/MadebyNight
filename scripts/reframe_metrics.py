@@ -31,7 +31,7 @@ PALETTES = {
     "dark": {
         "ink": "#F3F4F6",
         "sub": "#9CA3AF",
-        "muted": "#484F58",
+        "muted": "#8B949E",
         "rule": "#262C36",
         "c0": "#161B22",
         "c1": "#262C36",
@@ -111,18 +111,10 @@ def reframe(raw_svg: str, mode: str) -> str:
         font-family: {MONO};
       }}
       .fade-in {{
-        opacity: 0;
-        animation: reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-      }}
-      @keyframes reveal {{
-        from {{ opacity: 0; transform: translateY(4px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
+        opacity: 1;
       }}
     </style>
   </defs>
-
-  <!-- Continuous sonnet margin hairline (x=132) -->
-  <line x1="132" y1="0" x2="132" y2="{HEIGHT}" stroke="{p['rule']}" stroke-width="0.85" opacity="0.9"/>
 
   <!-- 3D monochrome isometric sculpture aligned cleanly inside x=154..720 -->
   <g class="fade-in">

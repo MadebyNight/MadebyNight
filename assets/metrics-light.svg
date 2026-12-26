@@ -6,18 +6,10 @@
         font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
       }
       .fade-in {
-        opacity: 0;
-        animation: reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-      }
-      @keyframes reveal {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
+        opacity: 1;
       }
     </style>
   </defs>
-
-  <!-- Continuous sonnet margin hairline (x=132) -->
-  <line x1="132" y1="0" x2="132" y2="278" stroke="#E5E7EB" stroke-width="0.85" opacity="0.9"/>
 
   <!-- 3D monochrome isometric sculpture aligned cleanly inside x=154..720 -->
   <g class="fade-in">

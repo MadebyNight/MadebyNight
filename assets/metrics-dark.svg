@@ -6,18 +6,10 @@
         font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
       }
       .fade-in {
-        opacity: 0;
-        animation: reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-      }
-      @keyframes reveal {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
+        opacity: 1;
       }
     </style>
   </defs>
-
-  <!-- Continuous sonnet margin hairline (x=132) -->
-  <line x1="132" y1="0" x2="132" y2="278" stroke="#262C36" stroke-width="0.85" opacity="0.9"/>
 
   <!-- 3D monochrome isometric sculpture aligned cleanly inside x=154..720 -->
   <g class="fade-in">
@@ -2000,29 +1992,29 @@
 
     <!-- Quiet editorial stats tucked inside the upper-right negative space -->
     <g text-anchor="end">
-      <text x="720" y="34" class="mono" font-size="9.5" letter-spacing="0.2em" fill="#484F58">BEST STREAK</text>
+      <text x="720" y="34" class="mono" font-size="9.5" letter-spacing="0.2em" fill="#8B949E">BEST STREAK</text>
       <text x="720" y="53" class="mono" font-size="13" font-weight="500" letter-spacing="0.06em" fill="#F3F4F6">11 DAYS</text>
 
       <line x1="646" y1="67" x2="720" y2="67" stroke="#262C36" stroke-width="0.75"/>
 
-      <text x="720" y="86" class="mono" font-size="9.5" letter-spacing="0.2em" fill="#484F58">PEAK DAY</text>
+      <text x="720" y="86" class="mono" font-size="9.5" letter-spacing="0.2em" fill="#8B949E">PEAK DAY</text>
       <text x="720" y="105" class="mono" font-size="13" font-weight="500" letter-spacing="0.06em" fill="#F3F4F6">29 COMMITS</text>
 
       <line x1="646" y1="119" x2="720" y2="119" stroke="#262C36" stroke-width="0.75"/>
 
-      <text x="720" y="138" class="mono" font-size="9.5" letter-spacing="0.2em" fill="#484F58">AVERAGE</text>
+      <text x="720" y="138" class="mono" font-size="9.5" letter-spacing="0.2em" fill="#8B949E">AVERAGE</text>
       <text x="720" y="157" class="mono" font-size="13" font-weight="500" letter-spacing="0.06em" fill="#F3F4F6">~1.01 / DAY</text>
     </g>
 
     <!-- Minimal monochrome scale legend in lower-left negative space -->
     <g transform="translate(154, 240)">
-      <text x="0" y="7" class="mono" font-size="9" letter-spacing="0.18em" fill="#484F58">LESS</text>
+      <text x="0" y="7" class="mono" font-size="9" letter-spacing="0.18em" fill="#8B949E">LESS</text>
       <rect x="34" y="0" width="7.5" height="7.5" rx="1.2" fill="#161B22" stroke="#262C36" stroke-width="0.5"/>
       <rect x="44.5" y="0" width="7.5" height="7.5" rx="1.2" fill="#262C36"/>
       <rect x="55" y="0" width="7.5" height="7.5" rx="1.2" fill="#484F58"/>
       <rect x="65.5" y="0" width="7.5" height="7.5" rx="1.2" fill="#8B949E"/>
       <rect x="76" y="0" width="7.5" height="7.5" rx="1.2" fill="#E6EDF3"/>
-      <text x="90" y="7" class="mono" font-size="9" letter-spacing="0.18em" fill="#484F58">MORE</text>
+      <text x="90" y="7" class="mono" font-size="9" letter-spacing="0.18em" fill="#8B949E">MORE</text>
     </g>
   </g>
 </svg>
