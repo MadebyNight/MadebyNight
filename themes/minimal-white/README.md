@@ -8,6 +8,15 @@
 
 <div align="center">
 
+<!-- Top Hero: Minimalist monochrome calligraphic epigraph (nebula-banner.svg kept as backup) -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/epigraph-banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/epigraph-banner-light.svg" />
+  <img alt="I believe every unfinished dream glows softly on silicon shores, and every joy and sorrow echoes deep within the nebula." src="./assets/epigraph-banner-light.svg" width="820" />
+</picture>
+
+<br/><br/>
+
 <!-- Header & Stanza I: The Opening (01–04) -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/sonnet-header-s1-dark.svg" />

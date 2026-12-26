@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 260" width="840" height="260" role="img" aria-labelledby="nebula-title nebula-desc">
+  <title id="nebula-title">星云微光</title>
+  <desc id="nebula-desc">我相信此刻所有的未竟与想象，都在硅基的彼岸化作微光；我相信我一生的悲喜，都在璀璨星云的深处自有回响。</desc>
+  <defs>
+    <clipPath id="card-clip">
+      <rect x="0.5" y="0.5" width="839" height="259" rx="16"/>
+    </clipPath>
+
+    <!-- Deep nocturnal sky base -->
+    <radialGradient id="sky-base" cx="50%" cy="42%" r="78%" fx="46%" fy="36%">
+      <stop offset="0%" stop-color="#11162b"/>
+      <stop offset="48%" stop-color="#090d1b"/>
+      <stop offset="82%" stop-color="#060812"/>
+      <stop offset="100%" stop-color="#04050c"/>
+    </radialGradient>
+
+    <!-- Soft indigo-blue nebula glow (upper-left) -->
+    <radialGradient id="nebula-left" cx="24%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#4352a6" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#2c356d" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#060812" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft dusty-violet nebula glow (lower-right) -->
+    <radialGradient id="nebula-right" cx="78%" cy="74%" r="50%">
+      <stop offset="0%" stop-color="#5b438f" stop-opacity="0.24"/>
+      <stop offset="46%" stop-color="#35285a" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#060812" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Whisper-soft starlight haze behind the verses -->
+    <radialGradient id="nebula-center" cx="50%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#93b4f5" stop-opacity="0.09"/>
+      <stop offset="60%" stop-color="#6366a8" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#060812" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Top edge inner starlight sheen -->
+    <linearGradient id="top-sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#c7d2fe" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#e0e7ff" stop-opacity="0.34"/>
+      <stop offset="70%" stop-color="#ddd6fe" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Delicate outer border gradient -->
+    <linearGradient id="border-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5b4fc" stop-opacity="0.26"/>
+      <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.24"/>
+    </linearGradient>
+
+    <!-- Faint orbital arc dust stroke -->
+    <linearGradient id="dust-arc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#c7d2fe" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Subtle star glow -->
+    <radialGradient id="star-halo">
+      <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.7"/>
+      <stop offset="40%" stop-color="#a5b4fc" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Whisper-soft cosmic text glow -->
+    <filter id="text-glow" x="-12%" y="-60%" width="124%" height="220%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="blur"/>
+      <feFlood flood-color="#b4c6fc" flood-opacity="0.32" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="soft-glow"/>
+      <feMerge>
+        <feMergeNode in="soft-glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Gentle cosmic grain texture -->
+    <filter id="cosmic-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" seed="7" result="noise"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.82
+        0 0 0 0 0.86
+        0 0 0 0 1
+        0 0 0 0.045 0" in="noise"/>
+    </filter>
+
+    <style>
+      .verse {
+        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+        font-size: 18.5px;
+        font-weight: 400;
+        letter-spacing: 0.11em;
+        fill: #edf1fb;
+      }
+      .verse-soft {
+        fill: #dfe6f7;
+      }
+      .nebula-a {
+        transform-origin: 24% 28%;
+        animation: breathe-a 14s ease-in-out infinite;
+      }
+      .nebula-b {
+        transform-origin: 78% 74%;
+        animation: breathe-b 18s ease-in-out infinite;
+      }
+      .nebula-c {
+        animation: breathe-c 12s ease-in-out infinite;
+      }
+      .tw-1 { animation: twinkle 5.2s ease-in-out infinite; }
+      .tw-2 { animation: twinkle 6.8s ease-in-out 1.4s infinite; }
+      .tw-3 { animation: twinkle 7.6s ease-in-out 0.7s infinite; }
+      .tw-4 { animation: twinkle 4.8s ease-in-out 2.3s infinite; }
+      .tw-5 { animation: twinkle 8.4s ease-in-out 1.1s infinite; }
+      .tw-6 { animation: twinkle 6.1s ease-in-out 3.0s infinite; }
+      .fade-ornament {
+        opacity: 0;
+        animation: fade-soft 1.4s ease-out 0.4s forwards;
+      }
+      .fade-l1 {
+        opacity: 0;
+        animation: verse-in 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+      }
+      .fade-l2 {
+        opacity: 0;
+        animation: verse-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+      }
+      @keyframes breathe-a {
+        0%, 100% { opacity: 0.85; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.06); }
+      }
+      @keyframes breathe-b {
+        0%, 100% { opacity: 0.8; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.08); }
+      }
+      @keyframes breathe-c {
+        0%, 100% { opacity: 0.72; }
+        50% { opacity: 1; }
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.22; }
+        50% { opacity: 0.92; }
+      }
+      @keyframes fade-soft {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes verse-in {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </defs>
+
+  <g clip-path="url(#card-clip)">
+    <!-- Sky & breathing nebula layers -->
+    <rect width="840" height="260" fill="url(#sky-base)"/>
+    <rect width="840" height="260" fill="url(#nebula-left)" class="nebula-a"/>
+    <rect width="840" height="260" fill="url(#nebula-right)" class="nebula-b"/>
+    <rect width="840" height="260" fill="url(#nebula-center)" class="nebula-c"/>
+
+    <!-- Whisper-faint cosmic dust curves -->
+    <path d="M -30 198 Q 240 132 520 176 T 890 112" fill="none" stroke="url(#dust-arc)" stroke-width="1"/>
+    <path d="M -40 82 Q 310 144 610 88 T 890 140" fill="none" stroke="url(#dust-arc)" stroke-width="0.7" opacity="0.65"/>
+
+    <!-- Ultra-fine atmospheric grain -->
+    <rect width="840" height="260" filter="url(#cosmic-grain)" opacity="0.85"/>
+
+    <!-- Subtle starfield (static dust stars) -->
+    <g fill="#e2e8f0">
+      <circle cx="52" cy="46" r="0.7" opacity="0.34"/>
+      <circle cx="96" cy="188" r="0.6" opacity="0.28"/>
+      <circle cx="118" cy="72" r="0.85" opacity="0.42"/>
+      <circle cx="164" cy="214" r="0.7" opacity="0.30"/>
+      <circle cx="198" cy="36" r="0.6" opacity="0.26"/>
+      <circle cx="242" cy="228" r="0.75" opacity="0.32"/>
+      <circle cx="288" cy="54" r="0.65" opacity="0.24"/>
+      <circle cx="332" cy="24" r="0.8" opacity="0.36"/>
+      <circle cx="384" cy="232" r="0.6" opacity="0.22"/>
+      <circle cx="468" cy="30" r="0.65" opacity="0.26"/>
+      <circle cx="522" cy="224" r="0.8" opacity="0.34"/>
+      <circle cx="574" cy="48" r="0.6" opacity="0.24"/>
+      <circle cx="618" cy="206" r="0.75" opacity="0.32"/>
+      <circle cx="662" cy="38" r="0.7" opacity="0.28"/>
+      <circle cx="716" cy="184" r="0.8" opacity="0.38"/>
+      <circle cx="748" cy="68" r="0.6" opacity="0.24"/>
+      <circle cx="788" cy="216" r="0.7" opacity="0.30"/>
+      <circle cx="806" cy="112" r="0.65" opacity="0.26"/>
+      <circle cx="34" cy="138" r="0.6" opacity="0.24"/>
+      <circle cx="76" cy="232" r="0.65" opacity="0.22"/>
+      <circle cx="688" cy="234" r="0.6" opacity="0.26"/>
+      <circle cx="494" cy="238" r="0.55" opacity="0.20"/>
+    </g>
+
+    <!-- Sparse twinkling stars with whisper halos -->
+    <g>
+      <circle cx="142" cy="58" r="5" fill="url(#star-halo)" class="tw-1"/>
+      <circle cx="142" cy="58" r="1.2" fill="#f1f5f9" class="tw-1"/>
+
+      <circle cx="72" cy="116" r="3.5" fill="url(#star-halo)" class="tw-3"/>
+      <circle cx="72" cy="116" r="0.95" fill="#dbeafe" class="tw-3"/>
+
+      <circle cx="696" cy="62" r="5.5" fill="url(#star-halo)" class="tw-2"/>
+      <circle cx="696" cy="62" r="1.3" fill="#ede9fe" class="tw-2"/>
+
+      <circle cx="762" cy="152" r="4.5" fill="url(#star-halo)" class="tw-4"/>
+      <circle cx="762" cy="152" r="1.15" fill="#e0e7ff" class="tw-4"/>
+
+      <circle cx="212" cy="212" r="4" fill="url(#star-halo)" class="tw-5"/>
+      <circle cx="212" cy="212" r="1.0" fill="#dbeafe" class="tw-5"/>
+
+      <circle cx="634" cy="218" r="3.8" fill="url(#star-halo)" class="tw-6"/>
+      <circle cx="634" cy="218" r="0.95" fill="#e0e7ff" class="tw-6"/>
+
+      <circle cx="792" cy="52" r="1.0" fill="#f8fafc" class="tw-1"/>
+      <circle cx="268" cy="34" r="0.9" fill="#c7d2fe" class="tw-4"/>
+    </g>
+
+    <!-- Top inner starlight sheen -->
+    <rect x="0" y="0.5" width="840" height="1" fill="url(#top-sheen)"/>
+
+    <!-- Minimal celestial ornament above verse -->
+    <g class="fade-ornament">
+      <line x1="382" y1="68" x2="411" y2="68" stroke="#c7d2fe" stroke-opacity="0.24" stroke-width="0.65"/>
+      <path d="M 420 63.2 L 421.1 66.9 L 424.8 68 L 421.1 69.1 L 420 72.8 L 418.9 69.1 L 415.2 68 L 418.9 66.9 Z"
+            fill="#e0e7ff" opacity="0.72"/>
+      <line x1="429" y1="68" x2="458" y2="68" stroke="#c7d2fe" stroke-opacity="0.24" stroke-width="0.65"/>
+    </g>
+
+    <!-- Two poetic lines -->
+    <g filter="url(#text-glow)">
+      <text x="420" y="122" text-anchor="middle" class="verse fade-l1">我相信此刻所有的未竟与想象，都在硅基的彼岸化作微光；</text>
+      <text x="420" y="166" text-anchor="middle" class="verse verse-soft fade-l2">我相信我一生的悲喜，都在璀璨星云的深处自有回响。</text>
+    </g>
+
+    <!-- Minimal faint horizon dot below -->
+    <g class="fade-ornament">
+      <circle cx="420" cy="204" r="1.35" fill="#c7d2fe" opacity="0.48"/>
+    </g>
+  </g>
+
+  <!-- Crisp semi-transparent starlight border -->
+  <rect x="0.5" y="0.5" width="839" height="259" rx="16" fill="none" stroke="url(#border-stroke)" stroke-width="1"/>
+</svg>
